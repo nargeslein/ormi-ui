@@ -93,24 +93,17 @@ const testData = {
 describe('DAI INTEGRATION SPEC', () => {
   const skipTestState = skipState(false);
   configEnvWithTenderlyMainnetFork({});
-
   deposit(testData.depositETH, skipTestState, true);
-
   testData.testCases.borrow.forEach((borrowCase) => {
     borrow(borrowCase, skipTestState, true);
   });
-
   testData.testCases.changeBorrowType.forEach((changeAPRCase) => {
     changeBorrowType(changeAPRCase, skipTestState, true);
   });
-
   deposit(testData.testCases.deposit, skipTestState, true);
-
   testData.testCases.repay.forEach((repayCase) => {
     repay(repayCase, skipTestState, false);
   });
-
   withdraw(testData.testCases.withdraw, skipTestState, false);
-
   dashboardAssetValuesVerification(testData.verifications.finalDashboard, skipTestState);
 });

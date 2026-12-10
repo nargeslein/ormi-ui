@@ -20,6 +20,11 @@ O:::::::OOO:::::::ORR:::::R     R:::::RM::::::M               M::::::MII::::::II
 # Ormi Protocol Interface
 Ormi is made possible because it is built on top of DeFi giant Aave. Ormi's lending protocol began as a fork of Aave's protocol-v2. Special thanks to the Aave team to its commitment to technical excellence, open source, and decentralization to make Ormi a reality.
 
+# Deprecated
+This repository is deprecated, and deployment has been moved to [classic.aave.com](https://classic.aave.com) and will not be maintained any longer.
+
+The new Aave app client repository can be found [here](https://github.com/aave/interface) and the app can be accessed [here](https://app.aave.com).
+
 # Aave protocol interface :ghost:
 
 An open source interface for the decentralized liquidity protocol Aave

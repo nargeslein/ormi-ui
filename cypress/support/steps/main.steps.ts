@@ -1,3 +1,4 @@
+/// <reference types="cypress" />
 import {
   setAmount,
   doConfirm,
@@ -41,7 +42,7 @@ export const deposit = (
   return describe(`Deposit process for ${_shortName}`, () => {
     skipSetup({ skip, updateSkipStatus });
     it(`Open ${_shortName} borrow view`, () => {
-      cy.get('.Menu strong').contains('Deposit').click();
+      cy.get('.Menu strong').contains('Deposit').click().wait(1000);
       cy.get('.TokenIcon__name').contains(_fullName).click();
     });
     it(`Set ${amount} deposit amount for ${_shortName}`, () => {
@@ -216,6 +217,174 @@ export const changeBorrowType = (
     });
     it(`Make approve for ${_shortName}, on confirmation page`, () => {
       doConfirm({ hasApproval, actionName: 'Submit' });
+    });
+  });
+};
+
+export const swap = (
+  {
+    fromAsset,
+    toAsset,
+    amount,
+    hasApproval = true,
+    failCase = false,
+  }: {
+    fromAsset: { shortName: string; fullName: string };
+    toAsset: { shortName: string; fullName: string };
+    amount: number;
+    hasApproval: boolean;
+    failCase?: boolean;
+  },
+  skip: SkipType,
+  updateSkipStatus = false
+) => {
+  let _shortNameFrom = fromAsset.shortName;
+  let _shortNameTo = toAsset.shortName;
+  describe(`Swap ${amount} ${_shortNameFrom} to ${_shortNameTo}`, () => {
+    skipSetup({ skip, updateSkipStatus });
+    it(`Open swap page`, () => {
+      cy.get('.Menu strong').contains('Swap').click();
+    });
+    it(`Choosing swap options, ${amount} ${_shortNameFrom} to ${_shortNameTo}`, () => {
+      cy.get('.AssetSelect__button')
+        .first()
+        .invoke('text')
+        .then((text) => {
+          if (text != _shortNameFrom) {
+            cy.get('.AssetSelect__button').first().click();
+            cy.get('.AssetSelect__content')
+              .first()
+              .get('.AssetSelect__option')
+              .contains(_shortNameFrom)
+              .click();
+          }
+        });
+      cy.get(':nth-child(1) > .AmountFieldWithSelect__field-inner  [data-cy=amountInput]').type(
+        amount.toString(),
+        { delay: 0 }
+      );
+      cy.get('.AssetSelect__reverse .AssetSelect__button').click();
+      cy.get('.AssetSelect__reverse .TokenIcon__name').contains(_shortNameTo).click();
+    });
+    if (failCase) {
+      it(`Should not be clickable`, () => {
+        cy.get('.Button').contains('Continue').parents('.Button').should('be.disabled');
+      });
+    } else {
+      it('Click continue', () => {
+        cy.get('.Button').contains('Continue').parents('.Button').should('not.be.disabled').click();
+      });
+      it(`Make approve for swap`, () => {
+        doConfirm({ hasApproval, actionName: 'Swap' });
+      });
+    }
+  });
+};
+
+export const changeCollateral = (
+  {
+    asset,
+    collateralType,
+    hasApproval = true,
+  }: {
+    asset: { shortName: string; fullName: string };
+    collateralType: string;
+    hasApproval?: boolean;
+  },
+  skip: SkipType,
+  updateSkipStatus = false
+) => {
+  let _shortName = asset.shortName;
+  return describe(`Switch collateral type from ${collateralType}`, () => {
+    skipSetup({ skip, updateSkipStatus });
+    it('Open dashboard', () => {
+      cy.get('.Menu strong').contains('dashboard').click();
+    });
+    it('Switch type', () => {
+      getDashBoardDepositRow({ assetName: _shortName, collateralType })
+        .find('.Switcher__swiper')
+        .click();
+    });
+    it('Confirm switching', () => {
+      doConfirm({ hasApproval });
+    });
+  });
+};
+
+export const claimReward = (skip: SkipType, updateSkipStatus = false) => {
+  return describe(`Claim reward`, () => {
+    skipSetup({ skip, updateSkipStatus });
+    it('Open dashboard page', () => {
+      cy.get('.Menu strong').contains('dashboard').click();
+    });
+    it('Open claim confirmation page', () => {
+      cy.get('.IncentiveWrapper .Link').contains('Claim').click();
+    });
+    it('Confirm claim', () => {
+      doConfirm({ hasApproval: true });
+    });
+  });
+};
+
+export const changeBorrowTypeNegative = (
+  {
+    asset,
+    apyType,
+  }: {
+    asset: { shortName: string; fullName: string };
+    apyType: string;
+  },
+  skip: SkipType,
+  updateSkipStatus = false
+) => {
+  let _shortName = asset.shortName;
+
+  return describe(`Verify that Switch borrow is unavailable`, () => {
+    skipSetup({ skip, updateSkipStatus });
+    it('Open dashboard page', () => {
+      cy.get('.Menu strong').contains('dashboard').click();
+    });
+    it('Try to change apy type', () => {
+      getDashBoardBorrowRow({ assetName: _shortName, apyType }).find('.Switcher__swiper').click();
+    });
+    it('Check rejected message', () => {
+      cy.get('.TxConfirmationView')
+        .find('span')
+        .contains(
+          "You can't change Interest Type to stable as your borrowings are higher than your collateral"
+        );
+    });
+  });
+};
+
+export const changeCollateralNegative = (
+  {
+    asset,
+    collateralType,
+  }: {
+    asset: { shortName: string; fullName: string };
+    collateralType: string;
+  },
+  skip: SkipType,
+  updateSkipStatus = false
+) => {
+  let _shortName = asset.shortName;
+  return describe(`Switch collateral type negative`, () => {
+    skipSetup({ skip, updateSkipStatus });
+    it('Open dashboard', () => {
+      cy.get('.Menu strong').contains('dashboard').click();
+    });
+    it('Switch type', () => {
+      getDashBoardDepositRow({ assetName: _shortName, collateralType })
+        .find('.Switcher__swiper')
+        .click();
+    });
+    it('Confirm switching', () => {
+      cy.get('.TxConfirmationView')
+        .find('span')
+        .contains(
+          "You can't switch usage as collateral mode for this currency, because it will cause collateral call"
+        );
     });
   });
 };

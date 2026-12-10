@@ -15,11 +15,24 @@ jobs:
     steps:
       - uses: actions/checkout@v2
 
+      # build
       - name: prepare env
         run: cp ${ENV:-'.github/.env.staging'} .env
 
       - uses: ./.github/actions/build
 
+      # track size
+      - name: track size
+        run: npm run analyze -- --json stats-master.json
+        shell: bash
+
+      - name: cache bundle size
+        uses: actions/cache@v2
+        with:
+          path: stats-master.json
+          key: stats-master
+
+      # upload to ipfs
       - name: pinata
         id: pinata
         uses: aave/pinata-action@v1.1
@@ -44,5 +57,5 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
           HASH: ${{ steps.pinata.outputs.hash }}
-          CF_DEPLOYMENT_DOMAIN: staging.aave.com
+          CF_DEPLOYMENT_DOMAIN: staging-classic.aave.com
         run: node scripts/update-cloudflare.js
